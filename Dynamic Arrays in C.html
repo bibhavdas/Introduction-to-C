@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Arrays in C: Exam Prep</title>
+    
+    <!-- External Libraries -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsdiff/5.1.0/diff.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+
+    <style>
+        /* ============================
+           THEME VARIABLES (Clean/Vanilla)
+           ============================ */
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-head: #0f172a;
+            --text-body: #334155;
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --btn-hover: #eff6ff;
+            --font: 'Inter', system-ui, sans-serif;
+            
+            /* Compiler Colors */
+            --code-bg: #1e293b;
+            --code-text: #f8fafc;
+            --mac-header: #334155;
+            --comp-bg: #1e1e1e;
+            --comp-header: #252526;
+            --comp-text: #d4d4d4;
+            --comp-border: #333;
+            --console-bg: #000;
+        }
+
+        /* ============================
+           GLOBAL STYLES
+           ============================ */
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: all 0.2s ease; }
+        
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-body);
+            font-family: var(--font);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 950px; margin: 0 auto; }
+
+        header { text-align: center; margin: 40px 0 60px 0; }
+        h1 { font-size: 2.2rem; font-weight: 800; color: var(--text-head); margin-bottom: 15px; }
+        
+        /* ============================
+           CARDS & CONTENT
+           ============================ */
+        .section-label {
+            margin: 60px 0 20px 0; font-size: 0.9rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1.5px; color: var(--secondary);
+            border-bottom: 1px solid var(--border); padding-bottom: 10px;
+            background: var(--bg-card); padding: 10px; border-radius: 8px;
+        }
+
+        .card {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow); position: relative;
+        }
+
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+        .question { font-size: 1.1rem; font-weight: 700; color: var(--text-head); width: 85%; }
+        .marks { font-size: 0.75rem; font-weight: 700; background: var(--primary); color: #fff; padding: 4px 8px; border-radius: 6px; }
+
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; }
+        .action-btn {
+            flex: 1; padding: 10px; border: 1px solid var(--border); background: transparent;
+            border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+            color: var(--text-body); display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .action-btn:hover { background: var(--btn-hover); color: var(--primary); border-color: var(--primary); }
+        .action-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .answer-container { margin-top: 0; max-height: 0; overflow: hidden; opacity: 0; transition: all 0.4s ease; }
+        .answer-container.open { margin-top: 20px; max-height: 3000px; opacity: 1; }
+        
+        /* TEXT ANSWER BOX */
+        .ans-box { 
+            padding: 20px; border-radius: 8px; font-size: 0.95rem; 
+            margin-bottom: 10px; background: var(--btn-hover); 
+            border-left: 4px solid var(--primary);
+            color: var(--text-body);
+        }
+        
+        .ans-detail { 
+            padding: 25px; background: var(--bg-card); border: 1px dashed var(--secondary); 
+            border-radius: 8px; font-size: 0.95rem; line-height: 1.8;
+        }
+        .hidden { display: none !important; }
+
+        /* ============================
+           MAC WINDOW (For Code Only)
+           ============================ */
+        .mac-window {
+            background: var(--code-bg); border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            overflow: hidden; border: 1px solid var(--border); margin-top: 10px;
+        }
+        .mac-header {
+            background: var(--mac-header); padding: 10px 15px; display: flex; gap: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .mac-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .red { background: #ff5f56; } .yellow { background: #ffbd2e; } .green { background: #27c93f; }
+        .mac-content pre {
+            margin: 0; border-radius: 0; padding: 20px; background: transparent;
+            color: var(--code-text); font-family: 'Consolas', monospace; font-size: 0.9rem; overflow-x: auto;
+        }
+        .output-block {
+            border-top: 1px solid rgba(255,255,255,0.1); padding: 15px;
+            font-family: 'Consolas', monospace; font-size: 0.85rem; color: #aaa; background: rgba(0,0,0,0.2);
+        }
+
+        /* ============================
+           COMPILER
+           ============================ */
+        .compiler-wrapper {
+            border: 1px solid var(--comp-border); border-radius: 6px; overflow: hidden;
+            background: var(--comp-bg); margin-top: 20px; display: flex; flex-direction: column;
+            font-family: 'Consolas', monospace;
+        }
+        .comp-header {
+            background: var(--comp-header); padding: 8px 12px; display: flex; justify-content: space-between;
+            align-items: center; border-bottom: 1px solid var(--comp-border);
+        }
+        .lang-badge { font-size: 0.8rem; color: #888; font-weight: bold; }
+        
+        .comp-controls button {
+            background: transparent; border: 1px solid var(--comp-border); color: #fff;
+            padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; margin-left: 5px;
+        }
+        .btn-run { background: #166534 !important; border-color: #166534 !important; }
+        .btn-run:hover { background: #15803d !important; }
+        .btn-fix { background: #6b21a8 !important; border-color: #6b21a8 !important; }
+        .btn-fix:hover { background: #7e22ce !important; }
+
+        .code-editor {
+            min-height: 200px; max-height: 400px; overflow: auto; color: var(--comp-text);
+            padding: 15px; font-size: 14px; line-height: 1.5; outline: none;
+            border-bottom: 1px solid var(--comp-border); position: relative;
+        }
+        
+        /* Placeholder */
+        .code-editor:empty::before {
+            content: "Enter your code here..."; color: #666; font-style: italic; pointer-events: none;
+        }
+        .code-editor:focus::before { display: none; }
+
+        .io-panel { display: flex; height: 120px; background: var(--console-bg); }
+        .input-box, .output-box { flex: 1; display: flex; flex-direction: column; border-right: 1px solid var(--comp-border); }
+        .output-box { border-right: none; }
+        .io-label { font-size: 0.7rem; color: #666; padding: 4px 8px; background: var(--comp-header); border-bottom: 1px solid var(--comp-border); text-transform: uppercase; }
+        .io-area, .output-div { flex: 1; background: transparent; border: none; color: #ccc; padding: 8px; font-family: inherit; resize: none; font-size: 13px; outline: none; overflow-y: auto; white-space: pre-wrap; }
+        
+        .msg-error { color: #f87171; }
+        .msg-success { color: #4ade80; }
+        .msg-ai { color: #d8b4fe; border-bottom: 1px dashed #d8b4fe; padding-bottom: 4px; margin-bottom: 4px;}
+        .loader { display: inline-block; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <header>
+            <h1>Dynamic Arrays in C: Exam Prep</h1>
+            <p style="color: var(--secondary)">10 Key Questions & Answers</p>
+        </header>
+
+        <!-- ================= INTRODUCTION ================= -->
+        <div class="section-label">Part 1: Concepts</div>
+
+        <!-- Q1 -->
+        <div class="card" id="q1">
+            <div class="card-header">
+                <div class="question">1. What are dynamic arrays in C, and why are they used?</div>
+                <span class="marks">Concept</span>
+            </div>
+            <div class="actions">
+                <button class="action-btn" onclick="toggle('q1', 'exam', this)">📝 Short Answer</button>
+                <button class="action-btn" onclick="toggle('q1', 'detail', this)">🧠 Detailed Answer</button>
+            </div>
+            <div class="answer-container" id="q1-content">
+                <div id="q1-exam" class="ans-box hidden">
+                    A dynamic array is an array whose memory is allocated at runtime instead of compile time. In C, normal arrays have a fixed size that cannot be changed once declared. This causes two problems: if the size is too small the program may run out of space; if the size is too large memory is wasted. Dynamic arrays solve this by allowing allocation when needed, resizing during execution, and more efficient memory usage. C provides functions such as <code>malloc()</code>, <code>calloc()</code>, and <code>realloc()</code> to manage dynamic arrays, enabling flexible allocation, initialization, and resizing when the required size is unknown in advance.
+                </div>
+                <div id="q1-detail" class="ans-detail hidden">
+                    <strong>Deep Dive: Stack vs. Heap</strong><br>
+                    - <strong>Static Arrays (int arr[10]):</strong> These are allocated on the <strong>Stack</strong>. Allocation happens instantly, but the size must be known before the program runs, and the memory is freed automatically when the function ends.<br>
+                    - <strong>Dynamic Arrays (malloc):</strong> These are allocated on the <strong>Heap</strong>. The heap is a large pool of free memory. This allows variables to persist even after a function ends, but you are responsible for cleaning them up (using <code>free</code>) to prevent memory leaks.
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SYNTAX & FUNCTIONS ================= -->
+        <div class="section-label">Part 2: Syntax & Functions</div>
+
+        <!-- Q2 -->
+        <div class="card" id="q2">
+            <div class="card-header">
+                <div class="question">2. Explain `malloc()` with syntax and an example.</div>
+                <span class="marks">Syntax</span>
+            </div>
+            <div class="actions">
+                <button class="action-btn" onclick="toggle('q2', 'exam', this)">📝 Short Answer</button>
+                <button class="action-btn" onclick="toggle('q2', 'detail', this)">🧠 Detailed Answer</button>
+            </div>
+            <div class="answer-container" id="q2-content">
+                <div id="q2-exam" class="hidden">
+                    <div class="ans-box">
+                        <strong>malloc()</strong> stands for memory allocation. It allocates a single block of memory of a specified size at runtime.<br><br>
+                        <strong>Syntax:</strong> <code>ptr = (cast-type*) malloc(byte-size);</code><br><br>
+                        <strong>Key features:</strong> memory is not initialized (contains garbage); returns <code>void*</code> which should be typecast; returns <code>NULL</code> on failure.
+                    </div>
+                    <div class="mac-window">
+                        <div class="mac-header"><div class="mac-dot red"></div><div class="mac-dot yellow"></div><div class="mac-dot green"></div></div>
+                        <div class="mac-content">
+<pre>// Example:
+ptr = (int*) malloc(100 * sizeof(int));
+// This allocates space for 100 integers. 
+// After allocation check for NULL, use the memory, and call free() to avoid leaks.</pre>
+                        </div>
+                    </div>
+                </div>
+                <div id="q2-detail" class="ans-detail hidden">
+                    <strong>Why cast to (int*)?</strong><br>
+                    <code>malloc</code> returns a <code>void*</code> (a raw pointer to a memory address with no data type). To perform pointer arithmetic (like <code>ptr[i]</code>), the compiler needs to know how big each step is (e.g., 4 bytes for an int). Casting tells the compiler: "Treat this raw memory block as a list of integers."
+                </div>
+            </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="card" id="q3">
+            <div class="card-header">
+                <div class="question">3. Explain `calloc()` with syntax and an example. How is it different from `malloc()`?</div>
+                <span class="marks">Syntax</span>
+            </div>
+            <div class="actions">
+                <button class="action-btn" onclick="toggle('q3', 'exam', this)">📝 Short Answer</button>
+                <button class="action-btn" onclick="toggle('q3', 'detail', this)">🧠 Detailed Answer</button>
+            </div>
+            <div class="answer-container" id="q3-content">
+                <div id="q3-exam" class="hidden">
+                    <div class="ans-box">
+                        <code>calloc()</code> stands for contiguous allocation. It allocates multiple blocks and initializes every byte to zero.<br><br>
+                        <strong>Syntax:</strong> <code>ptr = (cast-type*) calloc(n, element-size);</code><br><br>
+                        <strong>Features:</strong> two arguments (number of elements, size of each); memory initialized to zero; returns <code>NULL</code> on failure.<br><br>
+                        <strong>Difference from malloc:</strong> <code>malloc</code> takes one argument and leaves memory uninitialized; <code>calloc</code> takes two and zero-initializes memory.
+                    </div>
+                    <div class="mac-window">
+                         <div class="mac-header"><div class="mac-dot red"></div><div class="mac-dot yellow"></div><div class="mac-dot green"></div></div>
+                        <div class="mac-content">
+<pre>// Example:
+ptr = (int*) calloc(6, sizeof(int));</pre>
+                        </div>
+                    </div>
+                </div>
+                <div id="q3-detail" class="ans-detail hidden">
+                    <strong>Performance Note:</strong><br>
+                    Because <code>calloc</code> wipes the memory clean (sets everything to 0), it is slightly slower than <code>malloc</code>. However, it is safer because you won't accidentally use random garbage values left over in memory from previous programs. It is ideal for arrays of counters or structs.
+                </div>
+            </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="card" id="q4">
+            <div class="card-header">
+                <div class="question">4. Explain `realloc()` and how it is used to resize a dynamic array.</div>
+                <span class="marks">Syntax</span>
+            </div>
+            <div class="actions">
+                <button class="action-btn" onclick="toggle('q4', 'exam', this)">📝 Short Answer</button>
+                <button class="action-btn" onclick="toggle('q4', 'detail', this)">🧠 Detailed Answer</button>
+            </div>
+            <div class="answer-container" id="q4-content">
+                <div id="q4-exam" class="hidden">
+                     <div class="ans-box">
+                        <code>realloc()</code> changes the size of an already allocated memory block.<br><br>
+                        <strong>Syntax:</strong> <code>ptr = realloc(ptr, newSize);</code><br><br>
+                        Behavior: if expansion is possible in-place, block grows; otherwise a new block is allocated and old data copied; on failure returns <code>NULL</code> while original pointer remains valid. Old values remain unchanged and newly allocated portion is uninitialized.
+                    </div>
+                    <div class="mac-window">
+                        <div class="mac-header"><div class="mac-dot red"></div><div class="mac-dot yellow"></div><div class="mac-dot green"></div></div>
+                        <div class="mac-content">
+<pre>/* Best practice is to use a temporary pointer when calling realloc 
+   to avoid losing the original block if reallocation fails: */
+int *temp = ptr;
+ptr = realloc(ptr, newSize);
+if (!ptr) ptr = temp;</pre>
+                        </div>
+                    </div>
+                </div>
+                <div id="q4-detail" class="ans-detail hidden">
+                    <strong>How Moving Works:</strong><br>
+                    Imagine you have a row of seats in a theater (memory). You reserved 5 seats. Now you want 10.<br>
+                    1. <strong>In-Place:</strong> If the 5 seats next to you are empty, the manager just gives them to you.<br>
+                    2. <strong>Moving:</strong> If someone else is sitting next to you, the manager finds a completely new row of 10 empty seats, copies your group over there, and frees up your old seats.
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= CODING LAB ================= -->
+        <div class="section-label">Part 3: Coding Lab</div>
+
+        <!-- Q5 -->
+        <div class="card" id="q5">
+            <div class="card-header">
+                <div class="question">5. Write a program to create a dynamic array using `malloc()`, store values, print them, and free memory.</div>
+                <span class="marks">Coding</span>
+            </div>
+            <div class="actions">
+                <button class="action-btn" onclick="toggle('q5', 'exam', this)">📝 Short Answer</button>
+                <button class="action-btn" onclick="toggle('q5', 'code', this)">💻 Run Code</button>
+            </div>
+            <div class="answer-container" id="q5-content">
+                <div id="q5-exam" class="hidden">
+                    <div class="ans-box">
+                        Below is a complete C program demonstrating <code>malloc</code>, null checking, storing values, printing and freeing memory:
+                    </div>
+                    <div class="mac-window">
+                        <div class="mac-header"><div class="mac-dot red"></div><div class="mac-dot yellow"></div><div class="mac-dot green"></div></div>
+                        <div class="mac-content">
+<pre>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main() {
+    int* ptr;
+    int n;
+    printf("Enter size of elements: ");
+    scanf("%d", &n);
+
+    ptr = (int*)malloc(n * sizeof(int));
+    if (ptr == NULL) {
+        printf("Memory not allocated.\n");
+        return 0;
+    }
+
+    for (int i = 0; i &lt; n; ++i) ptr[i] = i + 1;
+
+    printf("The elements are: ");
+    for (int i = 0; i &lt; n; ++i) printf("%d ", ptr[i]);
+
+    free(ptr);
+    return 0;
+}</pre>
+                        </div>
+                    </div>
+                </div>
+                <div id="q5-code" class="compiler-wrapper hidden">
+                    <div class="comp-header"><span class="lang-badge">main.c</span><div class="comp-controls"><button class="btn-run" onclick="runCode('q5')">▶ Run</button><button class="btn-fix" onclick="fixCode('q5')">✨ Auto Fix</button></div></div>
+                    <div id="editor-q5" class="code-editor language-c"></div>
+                    <div class="io-panel"><div class="input-box"><div class="io-label">Stdin</div><textarea id="input-q5" class="io-area"></textarea></div><div class="output-box"><div class="io-label">Output</div><div id="output-q5" class="output-div"></div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="card" id="q6">
+            <div class="card-header">
+                <div class="question">6. Write a program to create a dynamic array using `calloc()`. Explain how `calloc` initializes memory.</div>
+                <span class="marks">Coding</span>
+            </div>
+            <div class="actions">
+                <button class="action-btn" onclick="toggle('q6', 'exam', this)">📝 Short Answer</button>
+                <button class="action-btn" onclick="toggle('q6', 'code', this)">💻 Run Code</button>
+            </div>
+            <div class="answer-container" id="q6-content">
+                <div id="q6-exam" class="hidden">
+                     <div class="ans-box">
+                        <code>calloc</code> allocates memory for a number of elements and initializes all bytes to zero. Because <code>calloc</code> initializes memory to zero, it prevents garbage values and is useful when you need predictable starting values (for counters, flags, structures, etc.).
+                    </div>
+                    <div class="mac-window">
+                         <div class="mac-header"><div class="mac-dot red"></div><div class="mac-dot yellow"></div><div class="mac-dot green"></div></div>
+                        <div class="mac-content">
+<pre>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main() {
+    int len = 5;
+    int* ptr = (int*) calloc(len, sizeof(int));
+    if (ptr == NULL) { return 1; }
+    
+    // At this point all ptr[0..len-1] == 0
+    for (int i=0; i&lt;len; ++i) ptr[i] = i + 1;
+    
+    for (int i=0; i&lt;len; ++i) printf("%d ", ptr[i]);
+    
+    free(ptr);
+    return 0;
+}</pre>
+                        </div>
+                    </div>
+                </div>
+                <div id="q6-code" class="compiler-wrapper hidden">
+                    <div class="comp-header"><span class="lang-badge">main.c</span><div class="comp-controls"><button class="btn-run" onclick="runCode('q6')">▶ Run</button><button class="btn-fix" onclick="fixCode('q6')">✨ Auto Fix</button></div></div>
+                    <div id="editor-q6" class="code-editor language-c"></div>
+                    <div class="io-panel"><div class="input-box"><div class="io-label">Stdin</div><textarea id="input-q6" class="io-area"></textarea></div><div class="output-box"><div class="io-label">Output</div><div id="output-q6" class="output-div"></div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="card" id="q7">
+            <div class="card-header">
+                <div class="question">7. Write a program to resize an array using `realloc()` and store new elements in the resized part.</div>
+                <span class="marks">Coding</span>
+            </div>
+            <div class="actions">
+                <button class="action-btn" onclick="toggle('q7', 'exam', this)">📝 Short Answer</button>
+                <button class="action-btn" onclick="toggle('q7', 'code', this)">💻 Run Code</button>
+            </div>
+            <div class="answer-container" id="q7-content">
+                <div id="q7-exam" class="hidden">
+                    <div class="ans-box">
+                        Example flow: allocate 5 ints using <code>calloc</code>, then expand to 10 using <code>realloc</code>, and write new values to the added indices:
+                    </div>
+                    <div class="mac-window">
+                        <div class="mac-header"><div class="mac-dot red"></div><div class="mac-dot yellow"></div><div class="mac-dot green"></div></div>
+                        <div class="mac-content">
+<pre>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main() {
+    int len = 5;
+    int *ptr = (int*) calloc(len, sizeof(int));
+    for (int i=0;i&lt;len;i++) ptr[i] = i+1; // 1..5
+
+    len = 10;
+    int *temp = ptr;
+    ptr = (int*) realloc(ptr, len * sizeof(int));
+    if (!ptr) { ptr = temp; /* handle error */ }
+
+    for (int i = 5; i &lt; len; ++i) ptr[i] = i + 10; // 15..19
+    // Now ptr contains: 1,2,3,4,5,15,16,17,18,19
+    
+    for (int i=0; i&lt;len; ++i) printf("%d ", ptr[i]);
+    
+    free(ptr);
+    return 0;
+}</pre>
+                        </div>
+                    </div>
+                </div>
+                <div id="q7-code" class="compiler-wrapper hidden">
+                    <div class="comp-header"><span class="lang-badge">main.c</span><div class="comp-controls"><button class="btn-run" onclick="runCode('q7')">▶ Run</button><button class="btn-fix" onclick="fixCode('q7')">✨ Auto Fix</button></div></div>
+                    <div id="editor-q7" class="code-editor language-c"></div>
+                    <div class="io-panel"><div class="input-box"><div class="io-label">Stdin</div><textarea id="input-q7" class="io-area"></textarea></div><div class="output-box"><div class="io-label">Output</div><div id="output-q7" class="output-div"></div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= THEORY & DETAILS ================= -->
+        <div class="section-label">Part 4: Deep Dive Theory</div>
+
+        <!-- Q8 -->
+        <div class="card" id="q8">
+            <div class="card-header">
+                <div class="question">8. What happens if `malloc()`/`calloc()`/`realloc()` fails? Why must we check for `NULL`?</div>
+                <span class="marks">Error Handling</span>
+            </div>
+            <div class="actions">
+                <button class="action-btn" onclick="toggle('q8', 'exam', this)">📝 Short Answer</button>
+                <button class="action-btn" onclick="toggle('q8', 'detail', this)">🧠 Detailed Answer</button>
+            </div>
+            <div class="answer-container" id="q8-content">
+                <div id="q8-exam" class="ans-box hidden">
+                    If allocation fails these functions return <code>NULL</code>. Dereferencing a <code>NULL</code> pointer causes a segmentation fault and program crash. Therefore always verify the return value and handle errors gracefully, e.g., by printing an error and exiting or by freeing other resources before termination.
+                </div>
+                <div id="q8-detail" class="ans-detail hidden">
+                    <strong>Common Causes of Failure:</strong><br>
+                    1. <strong>Out of Memory (OOM):</strong> The heap is full.<br>
+                    2. <strong>Fragmentation:</strong> There is enough total free memory, but not in one contiguous block large enough for the request.<br><br>
+                    <strong>Safety First:</strong> In robust systems (like embedded devices), crashing is not an option. You must handle NULL by logging the error and restarting the task.
+                </div>
+            </div>
+        </div>
+
+        <!-- Q9 -->
+        <div class="card" id="q9">
+            <div class="card-header">
+                <div class="question">9. Explain the behavior of `realloc()` when increasing and decreasing memory.</div>
+                <span class="marks">Concept</span>
+            </div>
+            <div class="actions">
+                <button class="action-btn" onclick="toggle('q9', 'exam', this)">📝 Short Answer</button>
+                <button class="action-btn" onclick="toggle('q9', 'detail', this)">🧠 Detailed Answer</button>
+            </div>
+            <div class="answer-container" id="q9-content">
+                <div id="q9-exam" class="ans-box hidden">
+                    When increasing size: old values are preserved; the newly allocated part is uninitialized (contains garbage). The block may be moved to a new location and the old block freed. When decreasing size: the extra elements are discarded and the pointer still points to a valid, smaller block. In both cases, reallocation can fail and return <code>NULL</code>; use a temporary pointer to protect the original block.
+                </div>
+                <div id="q9-detail" class="ans-detail hidden">
+                    <strong>Decreasing Size Details:</strong><br>
+                    C does not strictly guarantee that decreasing the size will happen "in place", though it usually does. If you shrink an array of 1000 items to 5 items, the system marks the memory from index 6 to 1000 as "free" so subsequent <code>malloc</code> calls can use it.
+                </div>
+            </div>
+        </div>
+
+        <!-- Q10 -->
+        <div class="card" id="q10">
+            <div class="card-header">
+                <div class="question">10. Summarize the differences between `malloc()`, `calloc()`, and `realloc()`.</div>
+                <span class="marks">Summary</span>
+            </div>
+            <div class="actions">
+                <button class="action-btn" onclick="toggle('q10', 'exam', this)">📝 Short Answer</button>
+                <button class="action-btn" onclick="toggle('q10', 'detail', this)">🧠 Detailed Answer</button>
+            </div>
+            <div class="answer-container" id="q10-content">
+                <div id="q10-exam" class="ans-box hidden">
+                    - <strong>malloc()</strong>: allocates one block, not initialized, takes size in bytes.<br>
+                    - <strong>calloc()</strong>: allocates multiple elements, zero-initialized, takes (count, size).<br>
+                    - <strong>realloc()</strong>: resizes an existing block, preserves old data, newly added memory is uninitialized.<br><br>
+                    Return value for all three is a pointer to the allocated memory, or <code>NULL</code> on failure. Use <code>free()</code> to release memory when finished.
+                </div>
+                <div id="q10-detail" class="ans-detail hidden">
+                    <strong>Quick Reference Table:</strong><br>
+                    <table border="1" style="border-collapse: collapse; width: 100%; margin-top: 10px;">
+                        <tr>
+                            <th style="padding: 8px;">Function</th>
+                            <th style="padding: 8px;">Init Value</th>
+                            <th style="padding: 8px;">Args</th>
+                            <th style="padding: 8px;">Speed</th>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;">malloc</td>
+                            <td style="padding: 8px;">Garbage</td>
+                            <td style="padding: 8px;">1 (Bytes)</td>
+                            <td style="padding: 8px;">Fastest</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;">calloc</td>
+                            <td style="padding: 8px;">Zero</td>
+                            <td style="padding: 8px;">2 (Count, Size)</td>
+                            <td style="padding: 8px;">Slower</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 8px;">realloc</td>
+                            <td style="padding: 8px;">Preserved/Garbage</td>
+                            <td style="padding: 8px;">2 (Ptr, Bytes)</td>
+                            <td style="padding: 8px;">Variable</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SCRIPTS -->
+    <script type="module">
+        import { CodeJar } from 'https://medv.io/codejar/codejar.js';
+
+        // --- GLOBAL STATE ---
+        const jars = {};
+        const _KEYS = [
+            "AIzaSyAgZ8YtG6bDjXatgh1D8QzqfhRP8emvv5w",
+            "AIzaSyAr4eA0AzpVsdEAvJrAp96YZNqlLy0UgNE",
+            "AIzaSyCC3AmWWXYVoKah1KVejgYK3dDg0q_yTcI",
+            "AIzaSyCzrlET6gzDWGWvlVaQAtQpvi7OVheUWZI"
+        ];
+        let _keyIndex = 0;
+        function getCurrentKey() { return _KEYS[_keyIndex]; }
+        function rotateKey() { _keyIndex = (_keyIndex + 1) % _KEYS.length; }
+
+        const highlight = editor => { Prism.highlightElement(editor); };
+
+        // Initialize Editors for coding questions (Q5, Q6, Q7)
+        ['q5', 'q6', 'q7'].forEach(id => {
+            const el = document.getElementById(`editor-${id}`);
+            if(el) {
+                const jar = CodeJar(el, highlight);
+                jars[id] = jar;
+                highlight(el);
+            }
+        });
+
+        // --- PISTON COMPILER API ---
+        window.runCode = async function(id) {
+            const outputDiv = document.getElementById(`output-${id}`);
+            const inputVal = document.getElementById(`input-${id}`).value;
+            const code = jars[id].toString();
+            
+            outputDiv.innerHTML = "<span class='loader'>&#8987;</span> Compiling...";
+            
+            try {
+                const response = await fetch("https://emkc.org/api/v2/piston/execute", {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        language: "c",
+                        version: "10.2.0",
+                        files: [{ content: code }],
+                        stdin: inputVal
+                    })
+                });
+                const data = await response.json();
+                if (data.run.stderr) {
+                    outputDiv.textContent = data.run.stderr;
+                    outputDiv.className = "output-div msg-error";
+                } else {
+                    outputDiv.textContent = data.run.stdout || "Program exited with code 0.";
+                    outputDiv.className = "output-div msg-success";
+                }
+            } catch (e) {
+                outputDiv.textContent = "Error: Could not connect to compiler.";
+                outputDiv.className = "output-div msg-error";
+            }
+        };
+
+        // --- GEMINI FIX API ---
+        async function fetchGemini(prompt, retryCount = 0) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${getCurrentKey()}`;
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            });
+
+            if(!response.ok) {
+                if((response.status === 429 || response.status === 403) && retryCount < _KEYS.length) {
+                    rotateKey();
+                    return fetchGemini(prompt, retryCount + 1);
+                }
+                throw new Error("AI Busy");
+            }
+            return await response.json();
+        }
+
+        window.fixCode = async function(id) {
+            const outputDiv = document.getElementById(`output-${id}`);
+            const oldCode = jars[id].toString();
+            
+            outputDiv.innerHTML = "<span class='loader'>✨</span> Analyzing code...";
+
+            const prompt = `You are a C expert. Fix this code. Return ONLY a JSON object: {"fixed_code": "...", "explanation": "..."}. Preserve formatting. Code: ${oldCode}`;
+
+            try {
+                const data = await fetchGemini(prompt);
+                const txt = data.candidates[0].content.parts[0].text;
+                const jsonStr = txt.replace(/^```json|```$/g, '').trim();
+                const result = JSON.parse(jsonStr);
+
+                if(result.fixed_code) {
+                    jars[id].updateCode(result.fixed_code);
+                    highlight(document.getElementById(`editor-${id}`));
+                    outputDiv.innerHTML = `<div class='msg-ai'><strong>AI Fixed:</strong> ${result.explanation}</div>`;
+                }
+            } catch(e) {
+                outputDiv.textContent = "AI Analysis Failed. Try again.";
+                outputDiv.className = "output-div msg-error";
+            }
+        };
+    </script>
+
+    <script>
+        function toggle(qId, type, btn) {
+            const container = document.getElementById(qId + '-content');
+            const allBtns = btn.closest('.actions').querySelectorAll('.action-btn');
+            const examDiv = document.getElementById(qId + '-exam');
+            const detailDiv = document.getElementById(qId + '-detail');
+            const codeDiv = document.getElementById(qId + '-code');
+
+            const isAlreadyActive = btn.classList.contains('active');
+            allBtns.forEach(b => b.classList.remove('active'));
+            
+            if(examDiv) examDiv.classList.add('hidden');
+            if(detailDiv) detailDiv.classList.add('hidden');
+            if(codeDiv) codeDiv.classList.add('hidden');
+            container.classList.remove('open');
+
+            if (!isAlreadyActive) {
+                btn.classList.add('active');
+                container.classList.add('open');
+                if (type === 'exam') examDiv.classList.remove('hidden');
+                if (type === 'detail') detailDiv.classList.remove('hidden');
+                if (type === 'code') codeDiv.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
